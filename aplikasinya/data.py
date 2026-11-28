@@ -60,7 +60,7 @@ daftar_buku = {
             'target_usia' : 'remaja',
             'kata_kunci' : ['manga', 'samurai', 'alien']
         },
-        'diskon_universal' : None,
+        'diskon_universal' : "-",
         'harga' : 20000,
         'tersedia' : True
     },
