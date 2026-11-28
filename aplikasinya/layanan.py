@@ -224,9 +224,3 @@ def edit_diskon():
 
 def hapus_diskon():
     pass
-
-tampilkan_keranjang(sesi)
-clear_terminal()
-pembayaran(sesi)
-clear_terminal()
-tambah_saldo(sesi)
