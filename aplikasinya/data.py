@@ -20,7 +20,7 @@ daftar_user = {
         'membership' : {
             'aktif' : True,
             'total_hari' : 100,
-            'total_belanja' : 1 #tetap dihitung meski blm join membership
+            'total_belanja' : 19000 #berupa nominal uang, tetap dihitung meski blm join membership
         },
         'diskon_aktif' : [
             'D001'
@@ -36,7 +36,7 @@ daftar_user = {
         'membership' : {
             'aktif' : False,
             'total_hari' : 100,
-            'total_belanja' : 11
+            'total_belanja' : 111000000
         },
         'diskon_aktif' : None,
         'keranjang' : [

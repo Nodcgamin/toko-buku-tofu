@@ -29,3 +29,10 @@ TABEL_KERANJANG = [
     ("Keranjang", lambda key, value: "; ".join(daftar_buku[idbuku]['identitas']['judul'] for idbuku in value['keranjang'])) #isi keranjang adalah idbuku
 ]
 
+TABEL_MEMBERSHIP = [
+    ("Nama Pengguna", lambda key, value: key),
+    ("Status Aktivasi", lambda key, value: value['aktif']),
+    ("Total Hari", lambda key, value: value['total_hari']),
+    ("Total Belanja", lambda key, value: value['total_belanja'])
+]
+

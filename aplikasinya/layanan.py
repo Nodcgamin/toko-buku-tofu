@@ -1,6 +1,6 @@
 import inquirer
 from data import sesi, daftar_user, daftar_buku, daftar_diskon
-from template import TABEL_KERANJANG
+from template import TABEL_KERANJANG, TABEL_MEMBERSHIP
 from utils import clear_terminal, konfirmasi, jadikan_rupiah, tampilkan_tabel, minta_angka, inquirer_promax
 
 ###untuk tes. hapus setelah selesai
@@ -37,7 +37,7 @@ def hapus_keranjang(sesi):
             print(f"\nBuku {jawaban['pilih_buku']} dihapus dari keranjang!")
 
 def pembayaran(sesi):
-    harga_kotor, jumlah_item = hitung_diskon(sesi, diskon_dipakai=False)
+    harga_kotor, jumlah_item, buku_diproses = hitung_diskon(sesi, diskon_dipakai=False)
     print(f"""
 Memproses {jumlah_item} item.
 Total harga {jadikan_rupiah(harga_kotor)}!")
@@ -66,14 +66,20 @@ Total harga: {jadikan_rupiah(harga_bersih)}!
 Saldo anda: {jadikan_rupiah(sesi['data'['saldo']])}    
 """)
 
-    bayar = konfirmasi(msg=f"Bayar sebesar {jadikan_rupiah(harga_bersih)}")
+    bayar = konfirmasi(msg=f"Bayar sebesar {jadikan_rupiah(harga_bersih)}?")
     if not bayar:
         clear_terminal()
         return
+    sesi['data']['saldo'] -= harga_bersih
+    for idbuku in buku_diproses:
+        sesi['data']['keranjang'].remove(idbuku)
+        del daftar_buku(idbuku)
+    print("Pembayaran berhasil!")
 
 def hitung_diskon(sesi, diskon_dipakai):
     harga_total = 0
     jumlah_item = 0
+    buku_diproses = None
     for idbuku in sesi['data']['keranjang']:
         if daftar_buku[idbuku]['tersedia']:
             harga_terdiskon = daftar_buku[idbuku]['harga']
@@ -81,12 +87,13 @@ def hitung_diskon(sesi, diskon_dipakai):
                 harga_terdiskon += harga_terdiskon - daftar_buku[idbuku]['harga']/daftar_diskon[diskon]['nilai']
             harga_total += harga_terdiskon
             jumlah_item += 1
+            buku_diproses.append(idbuku)
 
     if diskon_dipakai:
         for diskon in diskon_dipakai:
             harga_total += harga_total - harga_total/daftar_diskon[diskon]['nilai']
 
-    return harga_total, jumlah_item
+    return harga_total, jumlah_item, buku_diproses
 
 def tambah_saldo(sesi):
     metode_tersedia = ["TofuPay", "TofuPaylater", "BNI", "BRI", "Mandiri", "BCA", "Danamon"]
@@ -112,8 +119,20 @@ def tambah_saldo(sesi):
 Saldo anda sekarang: {jadikan_rupiah(sesi['data']['saldo'])}        
 """)
 
-def gabung_membership():
-    pass
+def membership(sesi):
+    tampilkan_tabel({sesi['username']:sesi['data']}, TABEL_MEMBERSHIP, berhalaman=False)
+    if sesi['data']['membership']['aktif']:
+        print("Anda sudah bergabung dengan membership!")
+        input("Masukkan apa saja untuk kembali.\n> ")
+        clear_terminal("Mengembalikan ke menu pengguna...")
+    else:
+        print("Anda belum bergabung dengan membership!")
+        gabung = konfirmasi(msg="Gabung dengan membership sekarang?")
+        if not gabung:
+            clear_terminal("Mengembalikan ke menu pengguna...")
+            return
+        sesi['data']['membership']['aktif'] = True
+        print(f"{sesi['username']} berhasil bergabung membership!")
 
 def tampilkan_buku():
     pass
