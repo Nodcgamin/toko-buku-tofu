@@ -138,6 +138,3 @@ def edit_diskon():
 
 def hapus_diskon():
     pass
-
-clear_terminal()
-tambah_saldo(sesi)
