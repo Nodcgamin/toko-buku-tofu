@@ -1,6 +1,5 @@
-import inquirer
 from data import sesi, daftar_user, daftar_buku, daftar_diskon
-from template import TABEL_KERANJANG, TABEL_MEMBERSHIP
+from template import TABEL_KERANJANG, TABEL_MEMBERSHIP, TABEL_BUKU, TABEL_DETAIL_BUKU
 from utils import clear_terminal, konfirmasi, jadikan_rupiah, tampilkan_tabel, minta_angka, inquirer_promax
 
 ###untuk tes. hapus setelah selesai
@@ -16,10 +15,10 @@ def tampilkan_keranjang(sesi):
     tampilkan_tabel({sesi['username']:sesi['data']}, TABEL_KERANJANG)
 
 def tambah_keranjang(sesi, daftar):
-    pilihan = [isi['identitas']['judul'] for idbuku, isi in daftar.items() if idbuku not in sesi['data']['keranjang']] + ['Kembali']
+    pilihan = [isi['judul'] for idbuku, isi in daftar.items() if idbuku not in sesi['data']['keranjang']] + ['Kembali']
     jawaban = inquirer_promax(pilihan, msg='Pilih buku untuk ditambah ke keranjang')
     for idbuku in daftar_buku:
-        if jawaban == daftar_buku[idbuku]['identitas']['judul']:
+        if jawaban == daftar_buku[idbuku]['judul']:
             buku = idbuku
     if not jawaban or jawaban == 'Kembali':
         return
@@ -27,73 +26,97 @@ def tambah_keranjang(sesi, daftar):
     print(f"\nBuku {jawaban} telah masuk ke keranjang!")
 
 def hapus_keranjang(sesi):
-    pilihan = [daftar_buku[idbuku]['identitas']['judul'] for idbuku in sesi['data']['keranjang'] ] + ['Kembali']
+    pilihan = [daftar_buku[idbuku]['judul'] for idbuku in sesi['data']['keranjang'] ] + ['Kembali']
     jawaban = inquirer_promax(pilihan, msg="Pilihan buku untuk dihapus.")
     if not jawaban or jawaban == 'Kembali':
         return
     for idbuku in daftar_buku:
-        if jawaban == daftar_buku[idbuku]['identitas']['judul']:
+        if jawaban == daftar_buku[idbuku]['judul']:
             sesi['data']['keranjang'].remove(idbuku)
             print(f"\nBuku {jawaban['pilih_buku']} dihapus dari keranjang!")
 
 def pembayaran(sesi):
-    harga_kotor, jumlah_item, buku_diproses = hitung_diskon(sesi, diskon_dipakai=False)
+    BATAL = "BATAL"
+    TIDAK = "TIDAK"
+    harga_universal, jumlah_item, x = hitung_diskon(sesi, None)
+    if jumlah_item == 0:
+        print("Keranjang kosong!")
+        return
+
     print(f"""
 Memproses {jumlah_item} item.
-Total harga {jadikan_rupiah(harga_kotor)}!")
+Total harga {jadikan_rupiah(harga_universal)}!
 """)
-    
+
+    kode_dipakai = []                   
     if sesi['data']['diskon_aktif']:
         print("Anda memiliki diskon di tas anda!")
-        diskon_tersedia = [daftar_diskon[diskon]['nama_diskon'] for diskon in sesi['data']['diskon_aktif']]
-        pilihan = [diskon_tersedia] + ['Tidak Pakai Diskon', 'Batalkan Pembayaran']
-        diskon_dipakai = inquirer_promax(pilihan, msg="Pilih diskon untuk dipakai.")
-        if not diskon_dipakai:
+        pilihan = [(daftar_diskon[kode_diskon]['nama_diskon'], kode_diskon)
+                   for kode_diskon in sesi['data']['diskon_aktif']]
+        pilihan += [("Tidak Pakai Diskon", TIDAK),
+                    ("Batalkan Pembayaran", BATAL)]
+
+        dipilih = inquirer_promax(pilihan, msg="Pilih diskon untuk dipakai.")
+        if not dipilih:
             clear_terminal()
-            pembayaran(sesi)
-        elif 'Batalkan Pembayaran':
+            return pembayaran(sesi)
+        if dipilih == BATAL:
             clear_terminal(msg="Mengembalikan ke navigasi pengguna...")
-        elif diskon_dipakai == 'Tidak Pakai Diskon':
-            diskon_dipakai = False
+            return
+        if dipilih != TIDAK:
+            kode_dipakai = [dipilih]
     else:
         print("Tidak ada diskon di dalam tas.")
-        diskon_dipakai = False
 
-    harga_bersih, jumlah_item = hitung_diskon(sesi, diskon_dipakai)
+    harga_bersih, jumlah_item, buku_diproses = hitung_diskon(sesi, kode_dipakai)
     print(f"""
 Memproses {jumlah_item} item.
 Total harga: {jadikan_rupiah(harga_bersih)}!
-Saldo anda: {jadikan_rupiah(sesi['data'['saldo']])}    
+Saldo anda: {jadikan_rupiah(sesi['data']['saldo'])}
 """)
 
-    bayar = konfirmasi(msg=f"Bayar sebesar {jadikan_rupiah(harga_bersih)}?")
-    if not bayar:
+    if sesi['data']['saldo'] < harga_bersih:
+        print("Saldo tidak cukup.")
+        return
+
+    if not konfirmasi(msg=f"Bayar sebesar {jadikan_rupiah(harga_bersih)}?"):
         clear_terminal()
         return
+
     sesi['data']['saldo'] -= harga_bersih
     for idbuku in buku_diproses:
         sesi['data']['keranjang'].remove(idbuku)
-        del daftar_buku(idbuku)
+        daftar_buku[idbuku]['tersedia'] = False
+    for kode in kode_dipakai: 
+        sesi['data']['diskon_aktif'].remove(kode)
     print("Pembayaran berhasil!")
 
 def hitung_diskon(sesi, diskon_dipakai):
     harga_total = 0
     jumlah_item = 0
-    buku_diproses = None
+    buku_diproses = []
+
     for idbuku in sesi['data']['keranjang']:
-        if daftar_buku[idbuku]['tersedia']:
-            harga_terdiskon = daftar_buku[idbuku]['harga']
-            for diskon in daftar_buku[idbuku]['diskon_universal']:
-                harga_terdiskon += harga_terdiskon - daftar_buku[idbuku]['harga']/daftar_diskon[diskon]['nilai']
-            harga_total += harga_terdiskon
-            jumlah_item += 1
-            buku_diproses.append(idbuku)
+        buku = daftar_buku[idbuku]
+        if not buku['tersedia']:
+            continue
 
-    if diskon_dipakai:
-        for diskon in diskon_dipakai:
-            harga_total += harga_total - harga_total/daftar_diskon[diskon]['nilai']
+        harga_terdiskon = buku['harga']
+        for kode in buku['diskon_universal']:
+            diskon = daftar_diskon.get(kode)
+            if diskon:
+                harga_terdiskon -= harga_terdiskon * diskon['nilai']
 
-    return harga_total, jumlah_item, buku_diproses
+        harga_total += harga_terdiskon
+        jumlah_item += 1
+        buku_diproses.append(idbuku)
+
+    for kode in diskon_dipakai or []:
+        diskon = daftar_diskon.get(kode)
+        if diskon:
+            harga_total -= harga_total * diskon['nilai']
+
+    return round(harga_total), jumlah_item, buku_diproses
 
 def tambah_saldo(sesi):
     metode_tersedia = ["TofuPay", "TofuPaylater", "BNI", "BRI", "Mandiri", "BCA", "Danamon"]
@@ -134,8 +157,52 @@ def membership(sesi):
         sesi['data']['membership']['aktif'] = True
         print(f"{sesi['username']} berhasil bergabung membership!")
 
-def tampilkan_buku():
-    pass
+def tampilkan_buku(daftar_buku):
+    if not daftar_buku:
+        print("Tidak ada buku di etalase!")
+        clear_terminal("Mengembalikan ke navigasi...")
+        return
+    tampilkan_tabel(daftar_buku, TABEL_BUKU)
+
+def saring_buku(metode_saring):
+    daftar_tersaring = {}
+    if metode_saring == "Tampilkan Semua Buku":
+        return daftar_buku
+    else:
+        metode_saring = metode_saring.lower().split()
+        bisa_dicari = list(set([value[metode_saring[1]] for value in daftar_buku.values()]))
+        cari = inquirer_promax(bisa_dicari, msg=f"Masukkan {metode_saring[1]} atau potongan kata di dalamnya.", other=True)
+        for key, value in daftar_buku.items():
+            if cari in value[metode_saring[1]].lower():
+                daftar_tersaring.update({key:value})
+        return daftar_tersaring
+
+def telusuri_buku():
+    while True:
+        clear_terminal()
+        print("""
+PETUNJUK PENELUSURAN
+1. Pilih metode saring atau tampilkan semua,
+2. Jika memilih metode saring, bisa memilih dari daftar atau,
+3. Langsung mengetik di 'Other'. 
+""")
+        daftar_tersaring = {}
+        saring_tersedia = ["Tampilkan Semua Buku", "Cari Judul", "Cari Pengarang", "Cari Bahasa", "Cari Genre"]
+        metode_saring = inquirer_promax(saring_tersedia, msg="Pilih metode saring")
+        if not metode_saring:
+            return
+        daftar_tersaring = saring_buku(metode_saring)
+        if not daftar_tersaring:
+            print("\nBuku tidak ditemukan!")
+            input("Masukkan apan saja untuk kembali.\n> ")
+            continue
+        tampilkan_buku(daftar_tersaring)
+        cek_detail = inquirer_promax(["Cek Detail Buku"], msg="Mau cek detail buku?")
+        if not cek_detail or cek_detail == "Kembali":
+            return
+        if cek_detail == "Cek Detail Buku":
+            idbuku = inquirer_promax(daftar_tersaring, msg="Pilih buku untuk dicek detailnya.")
+            tampilkan_tabel(daftar_tersaring, TABEL_DETAIL_BUKU, perataan="Vertikal") 
 
 def tambah_buku():
     pass
@@ -157,3 +224,9 @@ def edit_diskon():
 
 def hapus_diskon():
     pass
+
+tampilkan_keranjang(sesi)
+clear_terminal()
+pembayaran(sesi)
+clear_terminal()
+tambah_saldo(sesi)
