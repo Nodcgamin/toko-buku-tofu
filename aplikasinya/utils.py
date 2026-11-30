@@ -21,9 +21,9 @@ def minta_angka(minim=None, maxim=None, msg='Masukkan angka atau /k untuk kembal
                 raise ValueError("Masukan harus berupa angka!")
 
             angka = int(angka)
-            if minim and angka <= minim:
+            if minim and angka < minim:
                 raise ValueError(f"Nilai angka minimal {minim}!")
-            elif maxim and angka >= maxim:
+            elif maxim and angka > maxim:
                 raise ValueError(f"Nilai angka maksimal {maxim}!")
             
         except ValueError as e:
@@ -38,12 +38,12 @@ def minta_string(minim=None, maxim=None, msg='Masukkan masukan atau /k untuk kem
         if nilai == "/k":
             return
         try:
-            if not nilai:
+            if not nilai or not nilai.strip():
                 raise ValueError("Masukan tidak boleh kosong!")
             elif minim and len(nilai) < minim:
-                raise ValueError(f"Panjang minimal {minim} kata!")
+                raise ValueError(f"Panjang minimal {minim} karakter!")
             elif maxim and len(nilai) > maxim:
-                raise ValueError(f"Panjang maksimal {maxim} kata!")
+                raise ValueError(f"Panjang maksimal {maxim} karakter!")
         except ValueError as e:
             print(e)
             continue
@@ -59,8 +59,10 @@ def konfirmasi(msg='Konfirmasi aksi.'):
         )
     ]
     jawaban = inquirer.prompt(pertanyaan)
+    if not jawaban:
+        return
     konfirmasi = jawaban['pilih_konfirmasi']
-    if not jawaban or konfirmasi == 'Tidak':
+    if konfirmasi == 'Tidak':
         print("Membatalkan...")
         return False
     return True
@@ -119,9 +121,11 @@ def tampilkan_tabel(data, baris, isi_perhalaman=10, berhalaman=True, perataan="H
             )
         ]
         jawaban = inquirer.prompt(pertanyaan)
+        if not jawaban:
+            return
+        
         aksi = jawaban['pilih_aksi']
-
-        if not jawaban or aksi == "Tutup":
+        if aksi == "Tutup":
             return
         elif aksi == "Halaman Sebelum":
             halaman_ke -= 1
@@ -154,8 +158,10 @@ def inquirer_promax(items, msg="Silahkan pilih opsi di bawah.", other=False, isi
             )
         ]
         jawaban = inquirer.prompt(pertanyaan)
+        if not jawaban:
+            return
         terpilih = jawaban['memilih']
-        if not jawaban or terpilih == 'Kembali':
+        if terpilih == 'Kembali':
             print("Dibatalkan!")
             return
         elif terpilih == 'Selanjutnya':

@@ -31,3 +31,17 @@ TABEL_MEMBERSHIP = [
     ("Total Belanja", lambda key, value: value['total_belanja'])
 ]
 
+FIELD_BUKU = {
+    'judul': 'judul',
+    'pengarang': 'pengarang',
+    'tahun_terbit': 'tahun terbit',
+    'penerbit': 'penerbit',
+    'bahasa': 'bahasa',
+    'seri': 'seri',
+    'genre': 'genre',
+    'target_usia': 'target usia',
+    'kata_kunci': 'kata kunci',
+    'diskon_universal': 'diskon universal',
+    'harga': 'harga',
+    'tersedia': 'ketersediaan'
+}

@@ -1,23 +1,8 @@
 
 from datetime import datetime
 from data import sesi, daftar_user, daftar_buku, daftar_diskon, riwayat_transaksi
-from template import TABEL_KERANJANG
-from utils import clear_terminal, konfirmasi, jadikan_rupiah, tampilkan_tabel
-
-#(blok tes login usertofu1 dihapus. sesi sekarang diisi oleh login di auth.py)
-
-KEMBALI = 'KEMBALI' #nilai pilihan "Kembali". idbuku berbentuk 'B001' jadi tidak akan bentrok
-
-from data import sesi, daftar_user, daftar_buku, daftar_diskon
-from template import TABEL_KERANJANG, TABEL_MEMBERSHIP, TABEL_BUKU, TABEL_DETAIL_BUKU
-from utils import clear_terminal, konfirmasi, jadikan_rupiah, tampilkan_tabel, minta_angka, inquirer_promax
-
-###untuk tes. hapus setelah selesai
-username = 'usertofu1'
-sesi['username'] = username
-sesi['data'] = daftar_user[sesi['username']]
-###
-
+from template import TABEL_KERANJANG, TABEL_MEMBERSHIP, TABEL_BUKU, TABEL_DETAIL_BUKU, FIELD_BUKU
+from utils import clear_terminal, konfirmasi, jadikan_rupiah, tampilkan_tabel, minta_angka, minta_string, inquirer_promax
 
 def tampilkan_keranjang(sesi):
     if not sesi['data']['keranjang']:
@@ -188,6 +173,13 @@ def saring_buku(metode_saring):
                 daftar_tersaring.update({key:value})
         return daftar_tersaring
 
+def pilih_buku(daftar_buku, msg="Pilih buku."):
+    pilihan = [(value['judul'], key) for key, value in daftar_buku.items()]
+    idbuku = inquirer_promax(pilihan, msg)
+    if not idbuku:
+        return
+    return idbuku
+
 def telusuri_buku():
     while True:
         clear_terminal()
@@ -208,22 +200,76 @@ PETUNJUK PENELUSURAN
             input("Masukkan apan saja untuk kembali.\n> ")
             continue
         tampilkan_buku(daftar_tersaring)
-        cek_detail = inquirer_promax(["Cek Detail Buku"], msg="Mau cek detail buku?")
-        if not cek_detail or cek_detail == "Kembali":
-            return
-        if cek_detail == "Cek Detail Buku":
-            idbuku = inquirer_promax(daftar_tersaring, msg="Pilih buku untuk dicek detailnya.")
-            tampilkan_tabel(daftar_tersaring, TABEL_DETAIL_BUKU, perataan="Vertikal") 
+        while True:
+            cek_detail = inquirer_promax(["Cek Detail Buku"], msg="Mau cek detail buku?")
+            if not cek_detail or cek_detail == "Kembali":
+                return
+            if cek_detail == "Cek Detail Buku":
+                idbuku = pilih_buku(daftar_tersaring)
+                tampilkan_tabel({idbuku:daftar_buku[idbuku]}, TABEL_DETAIL_BUKU, perataan="Vertikal", berhalaman=False) 
+                input("\nMasukkan apa saja untuk menutup.")
+
+def minta_field_buku(key, label):
+    msg=f"Masukkan {label} buku, atau /k untuk batal."
+    if key == 'kata_kunci':
+        while True:
+            mentahan = minta_string(maxim=255, msg=f"Masukkan {label} dipisahkan koma, atau /k untuk batal.")
+            if mentahan is None:
+                nilai = None
+                break
+            nilai = [kata.strip() for kata in mentahan.split(',') if kata.strip()]
+            if nilai:
+                break
+            print("Minimal satu kata kunci!")
+    elif key == 'diskon_universal':
+        nilai = []
+    elif key in ['tahun_terbit','seri','harga']:
+        nilai = minta_angka(minim=1, msg=msg)
+    else:
+        nilai = minta_string(maxim=255, msg=msg)
+    return nilai
 
 def tambah_buku():
-    pass
+    buku_baru = {}
+    for key, value in FIELD_BUKU.items():
+        nilai = minta_field_buku(key, value)
+        if nilai is None:
+            print("Penambahan buku dibatalkan!")
+            return
+        buku_baru.update({key:nilai})
+    tampilkan_tabel(buku_baru, TABEL_DETAIL_BUKU, perataan="Vertikal", berhalaman=False) 
+    tambahkan = konfirmasi(msg="Data buku sudah benar?")
+    daftar_buku.append(buku_baru)
+    print(f"{buku_baru['judul']} ditambahkan ke daftar buku!")
 
 def edit_buku():
-    pass
+    idbuku = pilih_buku(daftar_buku)
+    if not idbuku:
+        return
+    field = inquirer_promax([key for key in FIELD_BUKU], msg="Pilih field yang ingin diedit atau kembali.")
+    if not field:
+        return
+    nilai = minta_field_buku(field, FIELD_BUKU[field])
+    if not nilai:
+        return
+    print(f"Yakin ingin mengubah {field} {daftar_buku[idbuku][field]} menjadi {nilai}?")
+    ubah = konfirmasi()
+    if not ubah:
+        return
+    daftar_buku[idbuku][field] = nilai
+    print(f"{field} berhasil diubah!")
 
 def hapus_buku():
-    pass
-
+    idbuku = pilih_buku(daftar_buku)
+    if not idbuku:
+        return
+    print(f"Yakin ingin menghapus {daftar_buku[idbuku]['judul']}?")
+    hapus = konfirmasi()
+    if not hapus:
+        return
+    print(f"{daftar_buku[idbuku]['judul']} berhasil dihapus!")
+    del daftar_buku[idbuku]
+    
 def tampilkan_diskon():
     pass
 
@@ -235,3 +281,7 @@ def edit_diskon():
 
 def hapus_diskon():
     pass
+
+tampilkan_buku(daftar_buku)
+hapus_buku()
+tampilkan_buku(daftar_buku)

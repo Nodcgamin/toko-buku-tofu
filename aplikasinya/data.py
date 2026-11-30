@@ -53,9 +53,9 @@ daftar_buku = {
         'penerbit': 'Viz Media',
         'bahasa': 'Inggris',
         'seri': 1,
-        'genre': 'fiksi fantasi',
-        'target_usia': 'remaja',
-        'kata_kunci': ['manga', 'samurai', 'alien'],
+        'genre': 'Fiksi Fantasi',
+        'target_usia': 'Remaja',
+        'kata_kunci': ['Manga', 'Samurai', 'Alien'],
         'diskon_universal': [],
         'harga': 20000,
         'tersedia': True
@@ -67,9 +67,9 @@ daftar_buku = {
         'penerbit' : 'Viz Media',
         'bahasa' : 'Inggris',
         'seri' : '2',
-        'genre' : 'fiksi fantasi',
-        'target_usia' : 'remaja',
-        'kata_kunci' : ['manga', 'samurai', 'alien'],
+        'genre': 'Fiksi Fantasi',
+        'target_usia': 'Remaja',
+        'kata_kunci': ['Manga', 'Samurai', 'Alien'],
         'diskon_universal' : ['D002'],
         'harga' : 20000,
         'tersedia' : True
@@ -81,9 +81,9 @@ daftar_buku = {
         'penerbit' : 'Viz Media',
         'bahasa' : 'Inggris',
         'seri' : '3',
-        'genre' : 'fiksi fantasi',
-        'target_usia' : 'remaja',
-        'kata_kunci' : ['manga', 'samurai', 'alien'],
+        'genre': 'Fiksi Fantasi',
+        'target_usia': 'Remaja',
+        'kata_kunci': ['Manga', 'Samurai', 'Alien'],
         'diskon_universal' : ['D002', 'D003'],
         'harga' : 20000,
         'tersedia' : True
@@ -111,6 +111,3 @@ daftar_diskon = {
 
 #diisi oleh pembayaran() di layanan.py setiap pembayaran berhasil, dipakai untuk laporan
 riwayat_transaksi = []
-
-}
-
