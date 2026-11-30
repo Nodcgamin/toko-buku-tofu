@@ -281,7 +281,3 @@ def edit_diskon():
 
 def hapus_diskon():
     pass
-
-tampilkan_buku(daftar_buku)
-hapus_buku()
-tampilkan_buku(daftar_buku)
