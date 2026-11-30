@@ -124,5 +124,5 @@ daftar_diskon = {
 #diisi oleh pembayaran() di layanan.py setiap pembayaran berhasil, dipakai untuk laporan
 riwayat_transaksi = []
 
-}
+
 

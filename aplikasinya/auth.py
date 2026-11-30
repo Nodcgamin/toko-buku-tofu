@@ -106,10 +106,3 @@ def sign_up():
     }
     clear_terminal(1, "Akun berhasil dibuat! Silakan login.")
     return True
-
-
-def logout():
-    """Kosongkan sesi."""
-    sesi['username'] = None
-    sesi['role'] = None
-    sesi['data'] = None
