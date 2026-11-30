@@ -1,4 +1,14 @@
 import inquirer
+
+from datetime import datetime
+from data import sesi, daftar_user, daftar_buku, daftar_diskon, riwayat_transaksi
+from template import TABEL_KERANJANG
+from utils import clear_terminal, konfirmasi, jadikan_rupiah, tampilkan_tabel
+
+#(blok tes login usertofu1 dihapus. sesi sekarang diisi oleh login di auth.py)
+
+KEMBALI = 'KEMBALI' #nilai pilihan "Kembali". idbuku berbentuk 'B001' jadi tidak akan bentrok
+
 from data import sesi, daftar_user, daftar_buku, daftar_diskon
 from template import TABEL_KERANJANG
 from utils import clear_terminal, konfirmasi, jadikan_rupiah, tampilkan_tabel 
@@ -9,6 +19,7 @@ sesi['username'] = username
 sesi['data'] = daftar_user[sesi['username']]
 ###
 
+
 def tampilkan_keranjang(sesi):
     if not sesi['data']['keranjang']:
         print("Keranjang masih kosong!")
@@ -16,10 +27,43 @@ def tampilkan_keranjang(sesi):
     tampilkan_tabel({sesi['username']:sesi['data']}, TABEL_KERANJANG)
 
 def tambah_keranjang(sesi, daftar):
+
+    if sesi['data']['keranjang'] is None: #akun lama bisa saja berisi None
+        sesi['data']['keranjang'] = []
+    keranjang = sesi['data']['keranjang']
+
+    #pilihan berbentuk (teks yg tampil, nilai yg dikembalikan) -> jawaban langsung berisi idbuku
+    #buku yg sudah terjual (tersedia False) tidak bisa ditambah ke keranjang
+    pilihan_buku = [
+        (isi['identitas']['judul'], idbuku)
+        for idbuku, isi in daftar.items()
+        if idbuku not in keranjang and isi['tersedia']
+    ]
+    if not pilihan_buku:
+        print("Tidak ada buku yang bisa ditambahkan ke keranjang!")
+        return
     pertanyaan = [
         inquirer.List(
             name = 'pilih_buku',
             message = 'Pilih buku untuk ditambah ke keranjang',
+
+            choices = pilihan_buku + [('Kembali', KEMBALI)]
+        )
+    ]
+    jawaban = inquirer.prompt(pertanyaan)
+    if not jawaban or jawaban['pilih_buku'] == KEMBALI: #cek None dulu sebelum membuka isinya
+        return
+    idbuku = jawaban['pilih_buku']
+    keranjang.append(idbuku)
+    print(f"\nBuku {daftar[idbuku]['identitas']['judul']} telah masuk ke keranjang!")
+
+def hapus_keranjang(sesi):
+    keranjang = sesi['data']['keranjang']
+    if not keranjang:
+        print("Keranjang masih kosong!")
+        return
+
+=======
             choices = [isi['identitas']['judul'] for idbuku, isi in daftar.items() if idbuku not in sesi['data']['keranjang']] + ['Kembali']
         )
     ]
@@ -33,6 +77,7 @@ def tambah_keranjang(sesi, daftar):
     print(f"\nBuku {jawaban['pilih_buku']} telah masuk ke keranjang!")
 
 def hapus_keranjang(sesi):
+
     pertanyaan = [
         inquirer.List(
             name = 'pilih_buku',

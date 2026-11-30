@@ -118,4 +118,11 @@ daftar_diskon = {
         'nilai' : 0.25,
         'durasi' : '7 hari', #durasi setelah aktivasi
     }
+
 }
+
+#diisi oleh pembayaran() di layanan.py setiap pembayaran berhasil, dipakai untuk laporan
+riwayat_transaksi = []
+
+}
+
