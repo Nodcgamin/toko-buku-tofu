@@ -1,3 +1,13 @@
+
+from datetime import datetime
+from data import sesi, daftar_user, daftar_buku, daftar_diskon, riwayat_transaksi
+from template import TABEL_KERANJANG
+from utils import clear_terminal, konfirmasi, jadikan_rupiah, tampilkan_tabel
+
+#(blok tes login usertofu1 dihapus. sesi sekarang diisi oleh login di auth.py)
+
+KEMBALI = 'KEMBALI' #nilai pilihan "Kembali". idbuku berbentuk 'B001' jadi tidak akan bentrok
+
 from data import sesi, daftar_user, daftar_buku, daftar_diskon
 from template import TABEL_KERANJANG, TABEL_MEMBERSHIP, TABEL_BUKU, TABEL_DETAIL_BUKU
 from utils import clear_terminal, konfirmasi, jadikan_rupiah, tampilkan_tabel, minta_angka, inquirer_promax
@@ -7,6 +17,7 @@ username = 'usertofu1'
 sesi['username'] = username
 sesi['data'] = daftar_user[sesi['username']]
 ###
+
 
 def tampilkan_keranjang(sesi):
     if not sesi['data']['keranjang']:
