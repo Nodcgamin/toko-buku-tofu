@@ -5,7 +5,7 @@ TABEL_BUKU = [
     ("Judul", lambda key, value: value['identitas']['judul']), #lambda key, value: mengembalikan
     ("Pengarang", lambda key, value: value['identitas']['pengarang']), #apapun setelah ":"
     ("Harga", lambda key, value: jadikan_rupiah(value['harga'])),
-    ("Diskon", lambda key, value: ";".join(value['diskon_universal'] or []) or "-"), #"or []": diskon_universal bisa None
+    ("Diskon", lambda key, value: ";".join(diskon for diskon in value['diskon_universal']))
     ("Tersedia?", lambda key, value: '✅' if value['tersedia'] else '❌')
 ]
 
@@ -22,9 +22,9 @@ TABEL_KONTEN_BUKU = [
     ("Kata Kunci", lambda key, value: ",".join(value['konten']['kata_kunci']))
 ]
 
-TABEL_STATUS_BUKU = TABEL_BUKU[2:] #Harga, Diskon, Tersedia?
+TABEL_STATUS_BUKU = TABEL_BUKU[2:4]
 
 TABEL_KERANJANG = [
     ("Nama Pengguna", lambda key, value: key),
-    ("Keranjang", lambda key, value: "; ".join(daftar_buku[idbuku]['identitas']['judul'] for idbuku in value['keranjang'] or []) or "-") #isi keranjang adalah idbuku
+    ("Keranjang", lambda key, value: "; ".join(daftar_buku[idbuku]['identitas']['judul'] for idbuku in value['keranjang'])) #isi keranjang adalah idbuku
 ]

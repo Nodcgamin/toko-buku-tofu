@@ -18,9 +18,9 @@ def minta_angka(minim=None, maxim=None, msg='Masukkan angka.'):
             raise ValueError("Masukan harus berupa angka!")
 
         angka = int(angka)
-        if minim is not None and angka < minim: #"is not None" supaya minim=0 tetap dicek
+        if minim and angka <= minim:
             raise ValueError(f"Nilai angka minimal {minim}!")
-        elif maxim is not None and angka > maxim:
+        elif maxim and angka >= maxim:
             raise ValueError(f"Nilai angka maksimal {maxim}!")
         
     except ValueError as e:
@@ -31,11 +31,10 @@ def minta_angka(minim=None, maxim=None, msg='Masukkan angka.'):
         return angka
 
 def validasi_input(msg='Masukkan input.'):
-    nilai = input(f"{msg}\n> ").strip()
+    nilai = input(f"{msg}\n> ")
     if not nilai:
         print("Nilai tidak boleh kosong!")
-        return None
-    return nilai #dulu tidak mengembalikan nilai, jadi pemanggil selalu menerima None
+        return
 
 def konfirmasi(msg='Konfirmasi aksi.'):
     pertanyaan = [
@@ -46,13 +45,14 @@ def konfirmasi(msg='Konfirmasi aksi.'):
         )
     ]
     jawaban = inquirer.prompt(pertanyaan)
-    if not jawaban or jawaban['pilih_konfirmasi'] == 'Tidak': #cek None dulu sebelum membuka isinya
+    konfirmasi = jawaban['pilih_konfirmasi']
+    if not jawaban or konfirmasi == 'Tidak':
         print("Membatalkan...")
-        return None
-    return jawaban['pilih_konfirmasi']
+        return
+    return konfirmasi
 
 def jadikan_rupiah(angka):
-    return "Rp" + f"{int(round(angka)):,}".replace(",", ".") #int() agar float tidak tampil desimal
+    return "Rp" + f"{angka:,}".replace(",", ".")
 
 def buat_tabel(data, baris):
     judul = [judul for judul, x in baris]
@@ -81,25 +81,25 @@ def tampilkan_tabel(data, baris, kapasitas_halaman=10, berhalaman=True):
         nomor_akhir = nomor_mulai + kapasitas_halaman
         kolom_halaman = data_kolom[nomor_mulai:nomor_akhir]
 
-        print(f"Halaman ke-{halaman_ke + 1}/{total_halaman}") #+1 supaya mulai dari 1, bukan 0
+        print(f"Halaman ke-{halaman_ke}/{total_halaman}")
         print(tabulate(kolom_halaman, judul, "grid"))
 
-        pilihan_aksi = ["Halaman Sebelum", "Halaman Setelah", "Tutup"]
+        aksi = ["Halaman Sebelum", "Halaman Setelah", "Tutup"]
         pertanyaan = [
             inquirer.List(
                 name = 'pilih_aksi',
                 message = 'Pilih aksi untuk melanjutkan.',
-                choices = pilihan_aksi
+                choices = aksi
             )
         ]
         jawaban = inquirer.prompt(pertanyaan)
-
-        if not jawaban or jawaban['pilih_aksi'] == "Tutup": #cek None dulu sebelum membuka isinya
-            return
         aksi = jawaban['pilih_aksi']
-        if aksi == "Halaman Sebelum" and halaman_ke > 0:
+
+        if not jawaban or aksi == "Tutup":
+            return
+        elif aksi == "Halaman Sebelum" and halaman_ke > 0:
             halaman_ke -= 1
-        elif aksi == "Halaman Setelah" and halaman_ke < total_halaman - 1: #nama harus sama dengan pilihan_aksi
+        elif aksi == "Halaman Lanjut" and halaman_ke < total_halaman - 1:
             halaman_ke += 1
         else:
             print("Berada di ujung halaman!")

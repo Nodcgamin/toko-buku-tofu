@@ -1,4 +1,5 @@
 import inquirer
+
 from datetime import datetime
 from data import sesi, daftar_user, daftar_buku, daftar_diskon, riwayat_transaksi
 from template import TABEL_KERANJANG
@@ -8,6 +9,17 @@ from utils import clear_terminal, konfirmasi, jadikan_rupiah, tampilkan_tabel
 
 KEMBALI = 'KEMBALI' #nilai pilihan "Kembali". idbuku berbentuk 'B001' jadi tidak akan bentrok
 
+from data import sesi, daftar_user, daftar_buku, daftar_diskon
+from template import TABEL_KERANJANG
+from utils import clear_terminal, konfirmasi, jadikan_rupiah, tampilkan_tabel 
+
+###untuk tes. hapus setelah selesai
+username = 'usertofu1'
+sesi['username'] = username
+sesi['data'] = daftar_user[sesi['username']]
+###
+
+
 def tampilkan_keranjang(sesi):
     if not sesi['data']['keranjang']:
         print("Keranjang masih kosong!")
@@ -15,6 +27,7 @@ def tampilkan_keranjang(sesi):
     tampilkan_tabel({sesi['username']:sesi['data']}, TABEL_KERANJANG)
 
 def tambah_keranjang(sesi, daftar):
+
     if sesi['data']['keranjang'] is None: #akun lama bisa saja berisi None
         sesi['data']['keranjang'] = []
     keranjang = sesi['data']['keranjang']
@@ -29,11 +42,11 @@ def tambah_keranjang(sesi, daftar):
     if not pilihan_buku:
         print("Tidak ada buku yang bisa ditambahkan ke keranjang!")
         return
-
     pertanyaan = [
         inquirer.List(
             name = 'pilih_buku',
             message = 'Pilih buku untuk ditambah ke keranjang',
+
             choices = pilihan_buku + [('Kembali', KEMBALI)]
         )
     ]
@@ -50,101 +63,87 @@ def hapus_keranjang(sesi):
         print("Keranjang masih kosong!")
         return
 
+=======
+            choices = [isi['identitas']['judul'] for idbuku, isi in daftar.items() if idbuku not in sesi['data']['keranjang']] + ['Kembali']
+        )
+    ]
+    jawaban = inquirer.prompt(pertanyaan)
+    for idbuku in daftar_buku:
+        if jawaban['pilih_buku'] == daftar_buku[idbuku]['identitas']['judul']:
+            buku = idbuku
+    if not jawaban or jawaban['pilih_buku'] == 'Kembali':
+        return
+    sesi['data']['keranjang'].append(buku)
+    print(f"\nBuku {jawaban['pilih_buku']} telah masuk ke keranjang!")
+
+def hapus_keranjang(sesi):
+
     pertanyaan = [
         inquirer.List(
             name = 'pilih_buku',
             message = 'Pilih buku untuk dihapus',
-            choices = [(daftar_buku[idbuku]['identitas']['judul'], idbuku) for idbuku in keranjang] + [('Kembali', KEMBALI)]
+            choices = [daftar_buku[idbuku]['identitas']['judul'] for idbuku in sesi['data']['keranjang'] ] + ['Kembali']
         )
     ]
     jawaban = inquirer.prompt(pertanyaan)
-    if not jawaban or jawaban['pilih_buku'] == KEMBALI:
+    if not jawaban or jawaban['pilih_buku'] == 'Kembali':
         return
-    idbuku = jawaban['pilih_buku']
-    keranjang.remove(idbuku)
-    print(f"\nBuku {daftar_buku[idbuku]['identitas']['judul']} dihapus dari keranjang!")
+    for idbuku in daftar_buku:
+        if jawaban['pilih_buku'] == daftar_buku[idbuku]['identitas']['judul']:
+            sesi['data']['keranjang'].remove(idbuku)
+            print(f"\nBuku {jawaban['pilih_buku']} dihapus dari keranjang!")
 
 def pembayaran(sesi):
-    data_user = sesi['data']
-    keranjang = data_user['keranjang'] or []
     harga_kotor, jumlah_item = hitung_diskon(sesi, diskon_dipakai=False)
-
-    if jumlah_item == 0:
-        print("Tidak ada buku yang bisa dibayar! Keranjang kosong atau bukunya sudah terjual.")
-        return
-
-    #buku yg sudah terjual dilewati saat bayar, tapi tetap di keranjang (kayak shopee)
-    for idbuku in keranjang:
-        if not daftar_buku[idbuku]['tersedia']:
-            print(f"Dilewati (sudah terjual): {daftar_buku[idbuku]['identitas']['judul']}")
 
     print(f"""
 Memproses {jumlah_item} item.
-Total harga {jadikan_rupiah(harga_kotor)}!
+Total harga {jadikan_rupiah(harga_kotor)}!")
 """)
-    diskon_dipakai = []
-    if data_user['diskon_aktif']:
+    if sesi['data']['diskon_aktif']:
         print("Anda memiliki diskon di tas anda!")
+        diskon_tersedia = [daftar_diskon[diskon]['nama_diskon'] for diskon in sesi['data']['diskon_aktif']]
+        pilihan = [diskon_tersedia] + ['Tidak Pakai Diskon', 'Batalkan Pembayaran']
         pertanyaan = [
             inquirer.Checkbox(
                 name = 'pilih_diskon',
-                message = 'Pakai diskon (spasi untuk memilih, enter untuk lanjut)',
-                choices = [(daftar_diskon[iddiskon]['nama_diskon'], iddiskon) for iddiskon in data_user['diskon_aktif']]
+                message = 'Pakai diskon',
+                choices = pilihan
             )
         ]
         jawaban = inquirer.prompt(pertanyaan)
-        if not jawaban: #Ctrl+C = batalkan pembayaran
+        if jawaban['pilih_diskon'] == 'Batalkan Pembayaran':
             return
-        diskon_dipakai = jawaban['pilih_diskon'] #list idDiskon. kosong = tidak pakai diskon
+        elif not jawaban or jawaban['pilih_diskon'] == 'Tidak Pakai Diskon':
+            diskon_dipakai = False
+        else:
+            diskon_dipakai = jawaban['pilih_diskon']
     else:
         print("Tidak ada diskon di dalam tas.")
-
+        diskon_dipakai = False
+    
     harga_bersih, jumlah_item = hitung_diskon(sesi, diskon_dipakai)
     print(f"""
 Memproses {jumlah_item} item.
-Total harga {jadikan_rupiah(harga_bersih)}!
-Saldo anda {jadikan_rupiah(data_user['saldo'])}.
+Total harga {jadikan_rupiah(harga_bersih)}!")
 """)
-    if data_user['saldo'] < harga_bersih:
-        print(f"Saldo tidak cukup! Kurang {jadikan_rupiah(harga_bersih - data_user['saldo'])}.")
-        return
-    if not konfirmasi("Lanjutkan pembayaran?"): #konfirmasi mengembalikan None kalau 'Tidak'
-        return
-
-    #pembayaran berhasil, baru data diubah
-    dibeli = [idbuku for idbuku in keranjang if daftar_buku[idbuku]['tersedia']]
-    data_user['saldo'] -= harga_bersih
-    for idbuku in dibeli:
-        daftar_buku[idbuku]['tersedia'] = False #user lain tidak bisa membayar buku ini lagi
-        keranjang.remove(idbuku)
-    for iddiskon in diskon_dipakai:
-        data_user['diskon_aktif'].remove(iddiskon) #diskon sekali pakai
-    data_user['membership']['total_belanja'] = (data_user['membership']['total_belanja'] or 0) + 1 #+1 per transaksi
-    riwayat_transaksi.append({
-        'username' : sesi['username'],
-        'waktu' : datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-        'buku' : dibeli,
-        'diskon_dipakai' : diskon_dipakai,
-        'total' : harga_bersih
-    })
-    print("Pembayaran berhasil!")
 
 def hitung_diskon(sesi, diskon_dipakai):
-    #diskon bertumpuk dikalikan berurutan: harga x (1 - nilai1) x (1 - nilai2) ...
     harga_total = 0
     jumlah_item = 0
-    for idbuku in sesi['data']['keranjang'] or []:
+    for idbuku in sesi['data']['keranjang']:
         if daftar_buku[idbuku]['tersedia']:
             harga_terdiskon = daftar_buku[idbuku]['harga']
-            for diskon in daftar_buku[idbuku]['diskon_universal'] or []: #bisa None
-                harga_terdiskon *= 1 - daftar_diskon[diskon]['nilai']
+            for diskon in daftar_buku[idbuku]['diskon_universal']:
+                harga_terdiskon += harga_terdiskon - daftar_buku[idbuku]['harga']/daftar_diskon[diskon]['nilai']
             harga_total += harga_terdiskon
             jumlah_item += 1
 
-    for diskon in diskon_dipakai or []: #False/None/[] = tidak pakai diskon
-        harga_total *= 1 - daftar_diskon[diskon]['nilai']
+    if diskon_dipakai:
+        for diskon in diskon_dipakai:
+            harga_total += harga_total - harga_total/daftar_diskon[diskon]['nilai']
 
-    return int(round(harga_total)), jumlah_item #dibulatkan ke rupiah utuh
+    return harga_total, jumlah_item
 
 def tambah_saldo():
     pass
@@ -175,3 +174,4 @@ def edit_diskon():
 
 def hapus_diskon():
     pass
+
