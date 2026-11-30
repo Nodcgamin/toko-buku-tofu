@@ -45,3 +45,10 @@ FIELD_BUKU = {
     'harga': 'harga',
     'tersedia': 'ketersediaan'
 }
+
+TABEL_TRANSAKSI = [
+    ("ID", lambda key, value: value['id']),
+    ("Waktu", lambda key, value: value['waktu']),
+    ("Jumlah Item", lambda key, value: sum(i['jumlah'] for i in value['item'])),
+    ("Total Bayar", lambda key, value: f"Rp{value['total_bayar']:,}".replace(",", ".")),
+]

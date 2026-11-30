@@ -110,4 +110,22 @@ daftar_diskon = {
 }
 
 #diisi oleh pembayaran() di layanan.py setiap pembayaran berhasil, dipakai untuk laporan
-riwayat_transaksi = []
+riwayat_transaksi = [
+    {
+    'id': 'TOFU-0001',
+    'waktu': '2026-11-30 14:32',       # datetime.now().strftime(...)
+    'username': 'usertofu1',
+    'item': [
+        {
+            'judul': 'Chainsaw Man 1',  # salin judulnya, jangan hanya indeks
+            'harga': 85000,             # harga saat itu
+            'jumlah': 1,
+            'diskon': 8500,             # potongan untuk item ini (nominal)
+        },
+    ],
+    'subtotal': 170000,
+    'total_diskon': 17000,
+    'total_bayar': 153000,
+    'member_aktif': True,     
+}
+]
