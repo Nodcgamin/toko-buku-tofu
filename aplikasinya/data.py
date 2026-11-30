@@ -113,14 +113,14 @@ daftar_diskon = {
 riwayat_transaksi = [
     {
     'id': 'TOFU-0001',
-    'waktu': '2026-11-30 14:32',       # datetime.now().strftime(...)
+    'waktu': '2026-11-30 14:32',       
     'username': 'usertofu1',
     'item': [
         {
-            'judul': 'Chainsaw Man 1',  # salin judulnya, jangan hanya indeks
-            'harga': 85000,             # harga saat itu
+            'judul': 'Chainsaw Man 1',  
+            'harga': 85000,             
             'jumlah': 1,
-            'diskon': 8500,             # potongan untuk item ini (nominal)
+            'diskon': 8500,             
         },
     ],
     'subtotal': 170000,
