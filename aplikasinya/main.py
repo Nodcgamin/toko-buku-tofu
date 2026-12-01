@@ -4,7 +4,7 @@ import auth
 import admin
 import user
 from data import sesi
-
+from utils import clear_terminal
 
 def jalankan_menu():
     """Membuka menu sesuai role akun yang sedang login."""
@@ -27,4 +27,5 @@ def main():
 
 
 if __name__ == "__main__":
+    clear_terminal()
     main()

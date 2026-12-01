@@ -126,7 +126,7 @@ PETUNJUK PENELUSURAN
                 return
             idbuku = pilih_buku(daftar_tersaring)
             if not idbuku:
-                continue
+                return
             tampilkan_tabel({idbuku:daftar_buku[idbuku]}, TABEL_DETAIL_BUKU, perataan="Vertikal", berhalaman=False)
             input("\nTekan Enter untuk menutup.")
 
