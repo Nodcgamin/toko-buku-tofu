@@ -17,7 +17,6 @@ def minta_password(msg):
         return None
     return jawaban['password']
 
-
 def register():
     """Menu awal (pilih cara login).
 
@@ -25,6 +24,8 @@ def register():
     Return False -> pengguna memilih keluar dari program.
     """
     while True:
+        clear_terminal(1.5, "Membersihkan terminal...")
+        print("Selamat datang di Toko Buku Tofu!")
         pertanyaan = [
             inquirer.List(
                 name='pilih_cara',
@@ -44,7 +45,6 @@ def register():
             sign_up()
         else:
             print("Cara login tidak ditemukan!")
-
 
 def login():
     """Minta username & password. Return True bila berhasil, False bila dibatalkan."""
@@ -73,7 +73,6 @@ def login():
         sesi['data'] = daftar_user[username]
         clear_terminal(1, f"Login berhasil! Selamat datang, {username}.")
         return True
-
 
 def sign_up():
     """Buat akun pengguna baru. Return True bila akun dibuat, False bila dibatalkan."""

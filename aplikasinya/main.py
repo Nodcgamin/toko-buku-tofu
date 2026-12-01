@@ -14,7 +14,6 @@ def jalankan_menu():
         user.menu_user()
 
 def main():
-    print("Selamat datang di Toko Buku!")
     # Selama user berhasil login, tampilkan menunya.
     # Setelah logout, kembali ke menu awal agar akun lain bisa masuk.
     while auth.register():
@@ -25,5 +24,4 @@ def main():
     print("Terima kasih, sampai jumpa!")
 
 if __name__ == "__main__":
-    clear_terminal()
     main()
