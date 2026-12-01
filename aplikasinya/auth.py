@@ -1,7 +1,5 @@
 """auth.py - Autentikasi: register (menu awal), login, sign_up (flowchart Pg. 1-2)."""
 
-import getpass
-
 import inquirer
 
 from data import sesi, daftar_user, daftar_diskon
@@ -10,6 +8,14 @@ from utils import clear_terminal
 MIN_USERNAME = 3
 MIN_PASSWORD = 6
 DISKON_PENGGUNA_BARU = 'D001'  # diskon otomatis untuk akun baru. Isi None untuk mematikan.
+
+
+def minta_password(msg):
+    """Minta password lewat inquirer (tersembunyi). Return None bila kosong/dibatalkan."""
+    jawaban = inquirer.prompt([inquirer.Password(name='password', message=msg)])
+    if not jawaban or not jawaban['password']:
+        return None
+    return jawaban['password']
 
 
 def register():
@@ -52,7 +58,10 @@ def login():
             print("Username tidak ditemukan!")
             continue
 
-        password = getpass.getpass("Masukkan password\n> ")
+        password = minta_password("Masukkan password (kosongkan untuk batal)")
+        if password is None:
+            print("Login dibatalkan.")
+            return False
         if password != daftar_user[username]['password']:
             print("Password salah!")
             continue
@@ -84,14 +93,14 @@ def sign_up():
         break
 
     while True:
-        password = getpass.getpass("Masukkan password\n> ")
-        if not password:
+        password = minta_password("Masukkan password (kosongkan untuk batal)")
+        if password is None:
             print("Sign up dibatalkan.")
             return False
         if len(password) < MIN_PASSWORD:
             print(f"Password minimal {MIN_PASSWORD} karakter!")
             continue
-        if getpass.getpass("Ulangi password\n> ") != password:
+        if minta_password("Ulangi password") != password:
             print("Password tidak sama!")
             continue
         break

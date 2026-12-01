@@ -63,10 +63,10 @@ daftar_buku = {
     'B002' : {
         'judul' : 'Gintama, Volume 2',
         'pengarang' : 'Hideaki Sorachi',
-        'tahun_terbit' : '2007',
+        'tahun_terbit' : 2007,
         'penerbit' : 'Viz Media',
         'bahasa' : 'Inggris',
-        'seri' : '2',
+        'seri' : 2,
         'genre': 'Fiksi Fantasi',
         'target_usia': 'Remaja',
         'kata_kunci': ['Manga', 'Samurai', 'Alien'],
@@ -77,10 +77,10 @@ daftar_buku = {
     'B003' : {
         'judul' : 'Gintama, Volume 3',
         'pengarang' : 'Hideaki Sorachi',
-        'tahun_terbit' : '2007',
+        'tahun_terbit' : 2007,
         'penerbit' : 'Viz Media',
         'bahasa' : 'Inggris',
-        'seri' : '3',
+        'seri' : 3,
         'genre': 'Fiksi Fantasi',
         'target_usia': 'Remaja',
         'kata_kunci': ['Manga', 'Samurai', 'Alien'],
@@ -94,38 +94,19 @@ daftar_diskon = {
     'D001' : {
         'nama_diskon' : 'Diskon 50% Pengguna Baru',
         'nilai' : 0.50,
-        'durasi' : '7 hari', #durasi setelah aktivasi
     },
     'D002' : {
         'nama_diskon' : "Diskon 75% Selector's Pick",
         'nilai' : 0.75,
-        'durasi' : '7 hari', #durasi setelah aktivasi
     },
     'D003' : {
-        'nama_diskon' : 'Diskon 26%, 26 November',
+        'nama_diskon' : 'Diskon 25%, 26 November',
         'nilai' : 0.25,
-        'durasi' : '7 hari', #durasi setelah aktivasi
     }
 
 }
 
-#diisi oleh pembayaran() di layanan.py setiap pembayaran berhasil, dipakai untuk laporan
-riwayat_transaksi = [
-    {
-    'id': 'TOFU-0001',
-    'waktu': '2026-11-30 14:32',       # datetime.now().strftime(...)
-    'username': 'usertofu1',
-    'item': [
-        {
-            'judul': 'Chainsaw Man 1',  # salin judulnya, jangan hanya indeks
-            'harga': 85000,             # harga saat itu
-            'jumlah': 1,
-            'diskon': 8500,             # potongan untuk item ini (nominal)
-        },
-    ],
-    'subtotal': 170000,
-    'total_diskon': 17000,
-    'total_bayar': 153000,
-    'member_aktif': True,     
-}
-]
+#diisi oleh pembayaran() di pembayaran.py setiap pembayaran berhasil, dipakai untuk laporan
+#bentuk satu transaksi: {'id', 'waktu', 'username', 'item': [{'id_buku','judul','harga'}], 'subtotal',
+#'harga_universal', 'diskon_dipakai': [{'kode','nama'}], 'total_bayar'}
+riwayat_transaksi = []

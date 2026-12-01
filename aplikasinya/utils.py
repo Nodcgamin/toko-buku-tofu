@@ -12,7 +12,7 @@ def clear_terminal(waktu=1, msg="Membersihkan terminal..."):
 def minta_angka(minim=None, maxim=None, msg='Masukkan angka atau /k untuk kembali.'):
     while True:
         try:
-            angka = input(f"{msg}\n> ").lower()
+            angka = input(f"{msg}\n> ").strip().lower()
             if angka == '/k':
                 return
             elif not angka:
@@ -21,11 +21,11 @@ def minta_angka(minim=None, maxim=None, msg='Masukkan angka atau /k untuk kembal
                 raise ValueError("Masukan harus berupa angka!")
 
             angka = int(angka)
-            if minim and angka < minim:
+            if minim is not None and angka < minim:
                 raise ValueError(f"Nilai angka minimal {minim}!")
-            elif maxim and angka > maxim:
+            elif maxim is not None and angka > maxim:
                 raise ValueError(f"Nilai angka maksimal {maxim}!")
-            
+
         except ValueError as e:
             print(e)
             continue
@@ -48,7 +48,7 @@ def minta_string(minim=None, maxim=None, msg='Masukkan masukan atau /k untuk kem
             print(e)
             continue
         else:
-            return nilai
+            return nilai.strip()
 
 def konfirmasi(msg='Konfirmasi aksi.'):
     pertanyaan = [
@@ -68,7 +68,7 @@ def konfirmasi(msg='Konfirmasi aksi.'):
     return True
 
 def jadikan_rupiah(angka):
-    return "Rp" + f"{angka:,}".replace(",", ".")
+    return "Rp" + f"{int(round(angka)):,}".replace(",", ".")
 
 def buat_tabel(data, baris):
     judul = [judul for judul, x in baris]
@@ -86,17 +86,16 @@ def tampilkan_tabel(data, baris, isi_perhalaman=10, berhalaman=True, perataan="H
         nomor_mulai = halaman_ke * isi_perhalaman
         nomor_akhir = nomor_mulai + isi_perhalaman
         judul, data_kolom = buat_tabel(data, baris)
-        kolom_halaman = data_kolom[nomor_mulai:nomor_akhir]
-        total_halaman = (len(data_kolom) + isi_perhalaman - 1) // isi_perhalaman #hitung halaman dg. // pembulatan ke atas
-        halaman_ke = min(halaman_ke, total_halaman - 1)
-
         if not data_kolom:
             print("Masih kosong!")
             return
+        kolom_halaman = data_kolom[nomor_mulai:nomor_akhir]
+        total_halaman = (len(data_kolom) + isi_perhalaman - 1) // isi_perhalaman #hitung halaman dg. // pembulatan ke atas
+
         if not berhalaman:
             if perataan == "Vertikal":
                 jadikan_vertikal = list(zip(judul, *data_kolom))
-                print(tabulate(jadikan_vertikal, "grid"))
+                print(tabulate(jadikan_vertikal, tablefmt="grid"))
                 return
             print(tabulate(data_kolom, judul, "grid"))
             return
@@ -104,7 +103,7 @@ def tampilkan_tabel(data, baris, isi_perhalaman=10, berhalaman=True, perataan="H
         print(f"Halaman ke-{halaman_ke + 1}/{total_halaman}")
         if perataan == "Vertikal":
             jadikan_vertikal = list(zip(judul, *kolom_halaman))
-            print(tabulate(jadikan_vertikal, "grid"))
+            print(tabulate(jadikan_vertikal, tablefmt="grid"))
         else:
             print(tabulate(kolom_halaman, judul, "grid"))
 
@@ -112,7 +111,7 @@ def tampilkan_tabel(data, baris, isi_perhalaman=10, berhalaman=True, perataan="H
         if halaman_ke > 0:
             aksi.append("Halaman Sebelum")
         if halaman_ke < total_halaman - 1:
-            aksi.append("Halaman Setelah")           
+            aksi.append("Halaman Setelah")
         pertanyaan = [
             inquirer.List(
                 name = 'pilih_aksi',
@@ -123,26 +122,24 @@ def tampilkan_tabel(data, baris, isi_perhalaman=10, berhalaman=True, perataan="H
         jawaban = inquirer.prompt(pertanyaan)
         if not jawaban:
             return
-        
-        aksi = jawaban['pilih_aksi']
-        if aksi == "Tutup":
+
+        pilihan_aksi = jawaban['pilih_aksi']
+        if pilihan_aksi == "Tutup":
             return
-        elif aksi == "Halaman Sebelum":
+        elif pilihan_aksi == "Halaman Sebelum":
             halaman_ke -= 1
-        elif aksi == "Halaman Lanjut":
+        elif pilihan_aksi == "Halaman Setelah":
             halaman_ke += 1
-        else:
-            print("Berada di ujung halaman!")
 
 def inquirer_promax(items, msg="Silahkan pilih opsi di bawah.", other=False, isi_perhalaman=5, berhalaman=True):
     NEXT = "Selanjutnya"
     PREV = "Sebelumnya"
-    total_halaman = (len(items) - 1) // isi_perhalaman + 1
+    total_halaman = max((len(items) - 1) // isi_perhalaman + 1, 1)
     halaman_ke = 0
 
     while True:
         start = halaman_ke * isi_perhalaman
-        end = halaman_ke + isi_perhalaman
+        end = start + isi_perhalaman
         pilihan = items[start:end]
         if halaman_ke > 0:
             pilihan.append(PREV)
@@ -152,7 +149,7 @@ def inquirer_promax(items, msg="Silahkan pilih opsi di bawah.", other=False, isi
         pertanyaan = [
             inquirer.List(
                 name = "memilih",
-                message = msg,
+                message = f"{msg} (hal. {halaman_ke + 1}/{total_halaman})",
                 choices = pilihan + ['Kembali'],
                 other = other
             )
@@ -164,9 +161,9 @@ def inquirer_promax(items, msg="Silahkan pilih opsi di bawah.", other=False, isi
         if terpilih == 'Kembali':
             print("Dibatalkan!")
             return
-        elif terpilih == 'Selanjutnya':
+        elif terpilih == NEXT:
             halaman_ke += 1
-        elif terpilih == 'Sebelumnya':
+        elif terpilih == PREV:
             halaman_ke -= 1
         else:
             return terpilih
