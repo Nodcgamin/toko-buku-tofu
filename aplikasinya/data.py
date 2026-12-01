@@ -20,7 +20,7 @@ daftar_user = {
         'membership' : {
             'aktif' : True,
             'total_hari' : 100,
-            'total_belanja' : 1 #tetap dihitung meski blm join membership
+            'total_belanja' : 19000 #berupa nominal uang, tetap dihitung meski blm join membership
         },
         'diskon_aktif' : [
             'D001'
@@ -36,7 +36,7 @@ daftar_user = {
         'membership' : {
             'aktif' : False,
             'total_hari' : 100,
-            'total_belanja' : 11
+            'total_belanja' : 111000000
         },
         'diskon_aktif' : None,
         'keranjang' : [
@@ -46,56 +46,44 @@ daftar_user = {
 }
 
 daftar_buku = {
-    'B001' : {
-        'identitas' : {
-            'judul' : 'Gintama, Volume 1',
-            'pengarang' : 'Hideaki Sorachi',
-            'tahun_terbit' : '2007',
-            'penerbit' : 'Viz Media',
-            'bahasa' : 'Inggris',
-            'seri' : '1'
-        },
-        'konten' : {
-            'genre' : 'fiksi fantasi',
-            'target_usia' : 'remaja',
-            'kata_kunci' : ['manga', 'samurai', 'alien']
-        },
-        'diskon_universal' : None,
-        'harga' : 20000,
-        'tersedia' : True
+    'B001': {
+        'judul': 'Gintama, Volume 1',
+        'pengarang': 'Hideaki Sorachi',
+        'tahun_terbit': 2007,
+        'penerbit': 'Viz Media',
+        'bahasa': 'Inggris',
+        'seri': 1,
+        'genre': 'Fiksi Fantasi',
+        'target_usia': 'Remaja',
+        'kata_kunci': ['Manga', 'Samurai', 'Alien'],
+        'diskon_universal': [],
+        'harga': 20000,
+        'tersedia': True
     },
     'B002' : {
-        'identitas' : {
-            'judul' : 'Gintama, Volume 2',
-            'pengarang' : 'Hideaki Sorachi',
-            'tahun_terbit' : '2007',
-            'penerbit' : 'Viz Media',
-            'bahasa' : 'Inggris',
-            'seri' : '2'
-        },
-        'konten' : {
-            'genre' : 'fiksi fantasi',
-            'target_usia' : 'remaja',
-            'kata_kunci' : ['manga', 'samurai', 'alien']
-        },
+        'judul' : 'Gintama, Volume 2',
+        'pengarang' : 'Hideaki Sorachi',
+        'tahun_terbit' : '2007',
+        'penerbit' : 'Viz Media',
+        'bahasa' : 'Inggris',
+        'seri' : '2',
+        'genre': 'Fiksi Fantasi',
+        'target_usia': 'Remaja',
+        'kata_kunci': ['Manga', 'Samurai', 'Alien'],
         'diskon_universal' : ['D002'],
         'harga' : 20000,
         'tersedia' : True
     },
     'B003' : {
-        'identitas' : {
-            'judul' : 'Gintama, Volume 3',
-            'pengarang' : 'Hideaki Sorachi',
-            'tahun_terbit' : '2007',
-            'penerbit' : 'Viz Media',
-            'bahasa' : 'Inggris',
-            'seri' : '3'
-        },
-        'konten' : {
-            'genre' : 'fiksi fantasi',
-            'target_usia' : 'remaja',
-            'kata_kunci' : ['manga', 'samurai', 'alien']
-        },
+        'judul' : 'Gintama, Volume 3',
+        'pengarang' : 'Hideaki Sorachi',
+        'tahun_terbit' : '2007',
+        'penerbit' : 'Viz Media',
+        'bahasa' : 'Inggris',
+        'seri' : '3',
+        'genre': 'Fiksi Fantasi',
+        'target_usia': 'Remaja',
+        'kata_kunci': ['Manga', 'Samurai', 'Alien'],
         'diskon_universal' : ['D002', 'D003'],
         'harga' : 20000,
         'tersedia' : True
@@ -122,7 +110,22 @@ daftar_diskon = {
 }
 
 #diisi oleh pembayaran() di layanan.py setiap pembayaran berhasil, dipakai untuk laporan
-riwayat_transaksi = []
-
-
-
+riwayat_transaksi = [
+    {
+    'id': 'TOFU-0001',
+    'waktu': '2026-11-30 14:32',       # datetime.now().strftime(...)
+    'username': 'usertofu1',
+    'item': [
+        {
+            'judul': 'Chainsaw Man 1',  # salin judulnya, jangan hanya indeks
+            'harga': 85000,             # harga saat itu
+            'jumlah': 1,
+            'diskon': 8500,             # potongan untuk item ini (nominal)
+        },
+    ],
+    'subtotal': 170000,
+    'total_diskon': 17000,
+    'total_bayar': 153000,
+    'member_aktif': True,     
+}
+]
