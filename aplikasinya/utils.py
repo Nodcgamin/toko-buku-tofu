@@ -137,6 +137,8 @@ def inquirer_promax(items, msg="Silahkan pilih opsi di bawah.", other=False, isi
     total_halaman = max((len(items) - 1) // isi_perhalaman + 1, 1)
     halaman_ke = 0
 
+    detail_message = f"{msg} (hal. {halaman_ke + 1}/{total_halaman})" if berhalaman else f"{msg}"
+
     while True:
         start = halaman_ke * isi_perhalaman
         end = start + isi_perhalaman
@@ -149,7 +151,7 @@ def inquirer_promax(items, msg="Silahkan pilih opsi di bawah.", other=False, isi
         pertanyaan = [
             inquirer.List(
                 name = "memilih",
-                message = f"{msg} (hal. {halaman_ke + 1}/{total_halaman})",
+                message = detail_message,
                 choices = pilihan + ['Kembali'],
                 other = other
             )

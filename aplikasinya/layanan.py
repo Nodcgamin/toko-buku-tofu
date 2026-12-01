@@ -121,7 +121,7 @@ PETUNJUK PENELUSURAN
 
         tampilkan_buku(daftar_tersaring)
         while True:
-            cek_detail = inquirer_promax(["Cek Detail Buku"], msg="Mau cek detail buku?")
+            cek_detail = inquirer_promax(["Cek Detail Buku"], msg="Mau cek detail buku?", berhalaman=False)
             if not cek_detail:
                 return
             idbuku = pilih_buku(daftar_tersaring)
@@ -155,10 +155,12 @@ def minta_field_buku(key, label):
             if nilai:
                 return nilai
             print("Minimal satu kata kunci!")
+    elif key == 'target_usia':
+        return inquirer_promax(['Umum', 'Remaja', 'Dewasa'], msg="Pilih target usia.", berhalaman=False)
     elif key == 'diskon_universal':
         return pilih_diskon_buku()
     elif key == 'tersedia':
-        pilih = inquirer_promax([("Tersedia", 'ya'), ("Habis", 'tidak')], msg="Pilih ketersediaan.")
+        pilih = inquirer_promax([("Tersedia", 'ya'), ("Habis", 'tidak')], msg="Pilih ketersediaan.", berhalaman=False)
         if pilih is None:
             return None
         return pilih == 'ya'
@@ -177,6 +179,7 @@ def tambah_buku():
         if key == 'tersedia':
             buku_baru[key] = True  # buku baru otomatis tersedia
             continue
+        print("")
         nilai = minta_field_buku(key, value)
         if nilai is None:
             print("Penambahan buku dibatalkan!")

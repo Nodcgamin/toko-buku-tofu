@@ -13,7 +13,6 @@ def jalankan_menu():
     else:
         user.menu_user()
 
-
 def main():
     print("Selamat datang di Toko Buku!")
     # Selama user berhasil login, tampilkan menunya.
@@ -24,7 +23,6 @@ def main():
         sesi["role"] = None
         sesi["data"] = None
     print("Terima kasih, sampai jumpa!")
-
 
 if __name__ == "__main__":
     clear_terminal()
